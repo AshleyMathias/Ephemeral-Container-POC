@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inside an AI Code Execution Sandbox</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="demo" data-phase="idle">
+      <header class="hero">
+        <p class="eyebrow">Educational visualization · No live backend</p>
+        <h1>Inside an AI Code Execution Sandbox</h1>
+        <p class="subtitle">
+          See what happens when AI-generated code is executed inside an
+          ephemeral isolated environment.
+        </p>
+
+        <div class="controls">
+          <button id="run-btn" class="btn btn-primary" type="button">
+            ▶ Run Simulation
+          </button>
+          <button id="reset-btn" class="btn btn-ghost" type="button">
+            ↻ Reset
+          </button>
+        </div>
+
+        <p id="status" class="status" aria-live="polite">
+          Press Run Simulation to watch a request travel from prompt to a
+          temporary container — then disappear.
+        </p>
+      </header>
+
+      <!-- Compact progress rail for all 8 steps -->
+      <ol class="rail" aria-label="Execution workflow">
+        <li data-step="1"><span>1</span>Prompt</li>
+        <li data-step="2"><span>2</span>Generate</li>
+        <li data-step="3"><span>3</span>Workspace</li>
+        <li data-step="4"><span>4</span>Container</li>
+        <li data-step="5"><span>5</span>Restrict</li>
+        <li data-step="6"><span>6</span>Execute</li>
+        <li data-step="7"><span>7</span>Capture</li>
+        <li data-step="8"><span>8</span>Destroy</li>
+      </ol>
+
+      <!-- Living architecture diagram -->
+      <section class="stage" aria-label="Sandbox workflow">
+        <div class="zone app-zone prompt-zone">
+          <p class="zone-label">Application layer</p>
+
+          <div class="row">
+            <article class="card node" data-step="1">
+              <h2>👤 User Prompt</h2>
+              <p class="prompt-text">Calculate the factorial of 10</p>
+            </article>
+
+            <div class="connector" data-from="1" aria-hidden="true"></div>
+
+            <article class="card node" data-step="2">
+              <h2>🤖 AI Generates Code</h2>
+              <pre class="code-panel" tabindex="0"><code id="generated-code">Waiting for the model…</code></pre>
+            </article>
+
+            <div class="connector" data-from="2" aria-hidden="true"></div>
+
+            <article class="card node" data-step="3">
+              <h2>📁 Temporary Workspace</h2>
+              <pre class="tree" id="file-tree">Temporary Directory</pre>
+              <p class="hint">Code is written to a temporary workspace.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="connector connector-down" data-from="3" aria-hidden="true">
+          <span>handoff</span>
+        </div>
+
+        <!-- Hero: the isolated container -->
+        <div class="zone isolation-zone">
+          <p class="zone-label">Isolated environment · not the main server</p>
+
+          <article class="sandbox" id="sandbox">
+            <header class="sandbox-header">
+              <span class="whale" aria-hidden="true">🐳</span>
+              <div>
+                <h2>Temporary Execution Environment</h2>
+                <p>Ephemeral Docker container</p>
+              </div>
+            </header>
+
+            <div class="sandbox-body">
+              <ul class="runtime">
+                <li>Python Runtime</li>
+                <li>main.py</li>
+                <li>Temporary Storage</li>
+              </ul>
+
+              <div class="guards-wrap" data-step="5">
+                <p class="mini-label">🔒 Security restrictions</p>
+                <ul class="guards">
+                  <li>
+                    <span class="check">✓</span>
+                    Memory Limited
+                  </li>
+                  <li>
+                    <span class="check">✓</span>
+                    CPU Limited
+                  </li>
+                  <li>
+                    <span class="check">✓</span>
+                    Network Disabled
+                  </li>
+                  <li>
+                    <span class="check">✓</span>
+                    Process Limit
+                  </li>
+                  <li>
+                    <span class="check">✓</span>
+                    Read-Only Filesystem
+                  </li>
+                  <li>
+                    <span class="check">✓</span>
+                    Non-Root User
+                  </li>
+                </ul>
+              </div>
+
+              <div class="terminal-wrap" data-step="6">
+                <p class="mini-label">⚡ Code executes</p>
+                <pre class="terminal" id="terminal"></pre>
+              </div>
+            </div>
+          </article>
+
+          <div class="empty-env" id="empty-env" hidden>
+            <p class="empty-title">Environment destroyed</p>
+            <p>Container destroyed</p>
+            <p>Temporary files deleted</p>
+            <p class="empty-punch">Nothing from this execution remains.</p>
+          </div>
+        </div>
+
+        <div class="connector connector-down" data-from="6" aria-hidden="true">
+          <span>stdout only</span>
+        </div>
+
+        <div class="zone app-zone result-zone">
+          <p class="zone-label">Back to the application</p>
+
+          <div class="row">
+            <article class="card node" data-step="7">
+              <h2>📤 Output Captured</h2>
+              <div class="result-box">
+                <p class="mini-label">Execution Result</p>
+                <p>stdout:</p>
+                <p class="stdout" id="stdout">—</p>
+              </div>
+            </article>
+
+            <article class="card node" data-step="8">
+              <h2>💥 Environment Destroyed</h2>
+              <p class="hint" id="destroy-copy">
+                Waiting for execution to finish…
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <p id="finale" class="finale" hidden>
+        The generated code never ran on the main application environment.
+        A temporary, restricted container was created for this task, then
+        destroyed.
+      </p>
+
+      <!-- Side-by-side comparison -->
+      <section class="compare">
+        <h2>Isolation changes the blast radius</h2>
+
+        <div class="compare-grid">
+          <article class="compare-card danger">
+            <h3>Without Isolation</h3>
+            <div class="mini-flow">
+              <span>AI Generated Code</span>
+              <span class="arrow">↓</span>
+              <span>Main Server</span>
+              <span class="arrow">↓</span>
+              <span class="warn">⚠ Larger Blast Radius</span>
+            </div>
+            <ul>
+              <li>Server resources affected</li>
+              <li>Potential access to sensitive resources</li>
+              <li>Other workloads may be affected</li>
+            </ul>
+          </article>
+
+          <article class="compare-card safe">
+            <h3>With Ephemeral Isolation</h3>
+            <div class="mini-flow">
+              <span>AI Generated Code</span>
+              <span class="arrow">↓</span>
+              <span>Temporary Container</span>
+              <span class="arrow">↓</span>
+              <span>Restricted Environment</span>
+              <span class="arrow">↓</span>
+              <span>Execute</span>
+              <span class="arrow">↓</span>
+              <span>Destroy</span>
+            </div>
+            <ul>
+              <li>✓ Limited blast radius</li>
+              <li>✓ Controlled resources</li>
+              <li>✓ Temporary environment</li>
+              <li>✓ Better workload isolation</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="why">
+        <h2>Why does this matter?</h2>
+        <div class="why-grid">
+          <article>
+            <span>1</span>
+            <h3>AI Can Generate Unpredictable Code</h3>
+            <p>
+              Generated code may contain bugs or consume excessive resources.
+            </p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>Isolation Reduces the Blast Radius</h3>
+            <p>
+              A problem inside one execution environment should not
+              automatically affect the entire system.
+            </p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>Ephemeral Means Temporary</h3>
+            <p>
+              The environment is created for the task and removed after
+              execution.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <details class="tech">
+        <summary>See What Happens in the Backend</summary>
+        <pre class="tech-flow">FastAPI receives the prompt
+
+        ↓
+
+OpenAI generates Python code
+
+        ↓
+
+TemporaryDirectory() creates temporary workspace
+
+        ↓
+
+main.py is written
+
+        ↓
+
+docker run --rm starts the container
+
+        ↓
+
+Security restrictions applied:
+
+--memory=256m
+--cpus=0.5
+--network=none
+--pids-limit=50
+--read-only
+
+        ↓
+
+python /sandbox/main.py executes
+
+        ↓
+
+stdout and stderr captured
+
+        ↓
+
+Container automatically removed
+
+        ↓
+
+Temporary directory deleted</pre>
+      </details>
+
+      <footer>
+        Interactive demo only. No API key, Docker, or backend required.
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
