@@ -1,5 +1,9 @@
 # AI Code Execution Sandbox
 
+![Ephemeral isolation: give every task a temporary, isolated workspace](assets/ephemeral-isolation.png)
+
+![Inside an AI Code Execution Sandbox visualization](assets/visualization.png)
+
 An educational project that shows **how to run AI-generated Python without letting it touch the main application**.
 
 A user types a request. A model writes Python. That code is **not** executed on the FastAPI server. Instead, a temporary Docker container is created, tight limits are applied, the program runs, the output is captured, and then the container and files are destroyed. Nothing from that run remains.
@@ -171,6 +175,7 @@ ai_code_sandbox/
 ├── index.html          Visualization (open in a browser)
 ├── style.css
 ├── script.js
+├── assets/             README images
 ├── app/main.py         FastAPI + OpenAI + Docker runner
 ├── sandbox/Dockerfile  Isolated Python image
 ├── requirements.txt
